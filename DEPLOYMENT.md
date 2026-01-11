@@ -1,6 +1,7 @@
 # Deployment Guide - Video Upload Platform
 
 ## Table of Contents
+
 1. [Prerequisites](#prerequisites)
 2. [Backend Deployment](#backend-deployment)
 3. [Frontend Deployment](#frontend-deployment)
@@ -25,6 +26,7 @@
 ### Option 1: Deploy to VPS (Recommended)
 
 #### Step 1: Prepare Your VPS
+
 ```bash
 # SSH into your VPS
 ssh root@your_server_ip
@@ -44,6 +46,7 @@ apt install -y ffmpeg
 ```
 
 #### Step 2: Clone and Setup Backend
+
 ```bash
 # Create app directory
 mkdir -p /var/www/video-upload
@@ -63,7 +66,9 @@ nano .env
 ```
 
 #### Step 3: Configure Environment Variables
+
 Edit `backend/.env`:
+
 ```env
 PORT=5000
 NODE_ENV=production
@@ -80,6 +85,7 @@ CLIENT_URL=https://yourdomain.com
 ```
 
 #### Step 4: Start Backend with PM2
+
 ```bash
 # Start with PM2
 pm2 start npm --name "video-backend" -- run start
@@ -97,18 +103,21 @@ pm2 logs video-backend
 ### Option 2: Deploy to Heroku
 
 #### Step 1: Install Heroku CLI
+
 ```bash
 npm install -g heroku
 heroku login
 ```
 
 #### Step 2: Create Heroku App
+
 ```bash
 cd backend
 heroku create your-app-name
 ```
 
 #### Step 3: Set Environment Variables
+
 ```bash
 heroku config:set NODE_ENV=production
 heroku config:set MONGODB_URI=mongodb+srv://user:password@cluster.mongodb.net/db
@@ -117,6 +126,7 @@ heroku config:set CLIENT_URL=https://your-app-name.herokuapp.com
 ```
 
 #### Step 4: Deploy
+
 ```bash
 git push heroku main
 ```
@@ -128,22 +138,28 @@ git push heroku main
 ### Option 1: Deploy to Vercel (Recommended for React/Vite)
 
 #### Step 1: Install Vercel CLI
+
 ```bash
 npm i -g vercel
 ```
 
 #### Step 2: Deploy
+
 ```bash
 cd frontend
 vercel
 ```
 
 #### Step 3: Configure Environment Variables
+
 In Vercel Dashboard:
+
 - Set `VITE_API_URL=https://your-backend-api.com/api`
 
 #### Step 4: Update CORS
+
 In backend, update `.env`:
+
 ```env
 CLIENT_URL=https://your-vercel-app.vercel.app
 ```
@@ -153,19 +169,23 @@ CLIENT_URL=https://your-vercel-app.vercel.app
 ### Option 2: Deploy to Netlify
 
 #### Step 1: Build Frontend
+
 ```bash
 cd frontend
 npm run build
 ```
 
 #### Step 2: Deploy via Netlify CLI
+
 ```bash
 npm i -g netlify-cli
 netlify deploy --prod --dir=dist
 ```
 
 #### Step 3: Configure Environment
+
 - Create `netlify.toml`:
+
 ```toml
 [build]
   command = "npm run build"
@@ -185,17 +205,20 @@ netlify deploy --prod --dir=dist
 ### Option 3: Deploy to Traditional VPS
 
 #### Step 1: Build Frontend
+
 ```bash
 cd frontend
 npm run build
 ```
 
 #### Step 2: Upload to Server
+
 ```bash
 scp -r dist/* root@your_server_ip:/var/www/video-upload-frontend/
 ```
 
 #### Step 3: Setup Nginx
+
 ```bash
 # Install Nginx
 apt install -y nginx
@@ -205,6 +228,7 @@ sudo nano /etc/nginx/sites-available/video-upload
 ```
 
 Add this configuration:
+
 ```nginx
 server {
     listen 80;
@@ -233,6 +257,7 @@ server {
 ```
 
 #### Step 4: Enable Site
+
 ```bash
 sudo ln -s /etc/nginx/sites-available/video-upload /etc/nginx/sites-enabled/
 sudo nginx -t
@@ -271,6 +296,7 @@ mongodb://localhost:27017/video-upload-db
 ## Environment Configuration
 
 ### Backend (.env)
+
 ```env
 # Server
 PORT=5000
@@ -298,6 +324,7 @@ SMTP_PASS=your-app-password
 ```
 
 ### Frontend (.env.production)
+
 ```
 VITE_API_URL=https://api.yourdomain.com/api
 ```
@@ -320,6 +347,7 @@ certbot renew --dry-run
 ```
 
 ### Update Nginx
+
 ```nginx
 server {
     listen 443 ssl http2;
@@ -344,11 +372,13 @@ server {
 ## Post-Deployment Verification
 
 ### Test Backend API
+
 ```bash
 curl https://api.yourdomain.com/api/health
 ```
 
 Expected response:
+
 ```json
 {
   "status": "OK",
@@ -358,6 +388,7 @@ Expected response:
 ```
 
 ### Test Registration
+
 ```bash
 curl -X POST https://api.yourdomain.com/api/auth/register \
   -H "Content-Type: application/json" \
@@ -365,6 +396,7 @@ curl -X POST https://api.yourdomain.com/api/auth/register \
 ```
 
 ### Check Frontend
+
 - Visit `https://yourdomain.com`
 - Test registration
 - Test login
@@ -372,6 +404,7 @@ curl -X POST https://api.yourdomain.com/api/auth/register \
 - Test video playback
 
 ### Monitor Services
+
 ```bash
 # PM2 monitoring
 pm2 monit
@@ -389,6 +422,7 @@ tail -f /var/log/nginx/error.log
 ## Troubleshooting
 
 ### Port Already in Use
+
 ```bash
 # Find process using port
 lsof -i :5000
@@ -398,16 +432,19 @@ kill -9 <PID>
 ```
 
 ### MongoDB Connection Error
+
 - Check connection string
 - Verify IP whitelist in MongoDB Atlas
 - Check network connectivity
 
 ### File Upload Issues
+
 - Ensure `/uploads` directory exists and has write permissions
 - Check `MAX_FILE_SIZE` setting
 - Verify disk space available
 
 ### CORS Errors
+
 - Update `CLIENT_URL` in backend `.env`
 - Verify frontend domain is whitelisted
 
@@ -416,16 +453,19 @@ kill -9 <PID>
 ## Backup & Maintenance
 
 ### Backup MongoDB
+
 ```bash
 mongodump --uri="mongodb+srv://user:pass@cluster.mongodb.net/db" --out=backup/
 ```
 
 ### Backup User Uploads
+
 ```bash
 tar -czf uploads_backup.tar.gz backend/uploads/
 ```
 
 ### Update Dependencies
+
 ```bash
 npm update
 npm audit fix
@@ -446,6 +486,7 @@ npm audit fix
 ## Support
 
 For issues, check:
+
 - [README.md](./README.md)
 - [TROUBLESHOOTING.md](./TROUBLESHOOTING.md)
 - Backend logs: `pm2 logs video-backend`
